@@ -1,0 +1,53 @@
+project:
+  name: shealth-bodypart
+  seed: 42
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  # Final cleaned CT/MR manifest used for the reported metrics.
+  manifest: data/processed/manifest_ctmr_tcia.csv
+  # Small, versionable pack used by `docker compose up` as an end-to-end smoke test.
+  samples: data/samples
+  # Expected manifest columns:
+  # path,label,modality,patient_id,study_id,series_id,split
+  modalities: ["xray", "ct", "mri"]
+
+preprocess:
+  image_size: [224, 224]
+  # For CT/MRI series: how many representative slices to sample per series
+  slices_per_series: 7
+  slice_strategy: "middle_spread"   # middle_spread | uniform
+  handle_monochrome1: true
+  use_voi_lut: true
+  ct_window: "soft_tissue"           # soft_tissue | bone | lung | none
+  remove_near_duplicates: true
+  phash_threshold: 6                  # hamming distance; lower = stricter
+
+split:
+  strategy: "group_patient"           # group by patient_id to prevent leakage
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+# Training is documented but not run by the Docker entrypoint.
+train:
+  enabled: false
+  batch_size: 32
+  num_workers: 2
+  epochs: 12
+  lr: 0.0003
+  model_name: "resnet18"
+  pretrained: true
+  class_weighted: true
+
+# Docker app runs the sample-pack smoke test by default. Set enabled: true (and
+# mount data/) to also evaluate the manifest test split.
+eval:
+  enabled: false
+  split: test
+  limit: 25
+  metrics: ["macro_f1", "per_class_f1", "confusion_matrix", "calibration"]
+
+outputs:
+  dir: outputs

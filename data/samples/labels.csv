@@ -1,0 +1,12 @@
+modality,path,label
+xray,data/samples/xray/chest.png,Chest
+xray,data/samples/xray/knee.png,Knee
+xray,data/samples/xray/hand.png,Hand
+xray,data/samples/xray/pelvis.png,Pelvis
+xray,data/samples/xray/spine.png,Spine
+CT,data/samples/ct/head,Head
+CT,data/samples/ct/pelvis,Pelvis
+CT,data/samples/ct/thorax,Thorax
+MR,data/samples/mr/head,Head
+MR,data/samples/mr/breast,Breast
+MR,data/samples/mr/limb,Limb

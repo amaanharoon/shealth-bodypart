@@ -1,0 +1,28 @@
+{
+  "xray_coarse.pt": [
+    "Chest",
+    "Foot",
+    "Hand",
+    "Knee",
+    "Other",
+    "Pelvis",
+    "Shoulder",
+    "Skull",
+    "Spine"
+  ],
+  "ct_region.pt": [
+    "Abdomen",
+    "Head",
+    "Pelvis",
+    "Spine",
+    "Thorax"
+  ],
+  "mr_region.pt": [
+    "Abdomen",
+    "Breast",
+    "Head",
+    "Limb",
+    "Pelvis",
+    "Spine"
+  ]
+}

@@ -1,0 +1,23 @@
+# Core
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+seaborn>=0.13
+Pillow>=10.0
+opencv-python-headless>=4.9
+pydicom>=2.4
+tqdm>=4.66
+PyYAML>=6.0
+imagehash>=4.3
+
+# Deep learning
+torch>=2.2
+torchvision>=0.17
+timm>=1.0.7
+
+# App/demo (optional)
+streamlit>=1.49
+
+# Dev
+pytest>=8.0

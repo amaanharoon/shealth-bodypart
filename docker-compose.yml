@@ -1,0 +1,63 @@
+services:
+  # `docker compose up` -> runs the real inference pipeline on the bundled
+  # sample pack (X-ray + CT + MRI) and writes outputs/pipeline_run/report.md.
+  app:
+    build: .
+    image: shealth-bodypart:latest
+    working_dir: /app
+    volumes:
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SHEALTH_DEVICE=${SHEALTH_DEVICE:-cpu}
+    command: ["bash", "scripts/run_pipeline.sh"]
+
+  # `docker compose --profile demo up demo` -> Streamlit UI on :8501
+  demo:
+    build: .
+    image: shealth-bodypart:latest
+    working_dir: /app
+    volumes:
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SHEALTH_DEVICE=${SHEALTH_DEVICE:-cpu}
+    ports:
+      - "8501:8501"
+    command:
+      - streamlit
+      - run
+      - scripts/demo.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+    profiles: ["demo"]
+
+  # Optional full test-split evaluation against the real TCIA manifest.
+  # Requires the host data/ directory (mounted read-only).
+  #   docker compose --profile eval up pipeline-eval
+  pipeline-eval:
+    build: .
+    image: shealth-bodypart:latest
+    working_dir: /app
+    volumes:
+      - ./data:/app/data:ro
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SHEALTH_DEVICE=${SHEALTH_DEVICE:-cpu}
+    command:
+      - python
+      - -m
+      - src.shealth_bodypart.pipeline
+      - --config
+      - configs/default.yaml
+      - --manifest
+      - data/processed/manifest_ctmr_tcia.csv
+      - --split
+      - test
+      - --limit
+      - "25"
+      - --outdir
+      - outputs/pipeline_eval
+    profiles: ["eval"]
